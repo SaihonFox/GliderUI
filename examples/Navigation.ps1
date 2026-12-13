@@ -21,6 +21,11 @@ $xamlString = @'
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Page Navigation"
     Width="760" Height="500" MinWidth="560" MinHeight="400">
+    <Window.Styles>
+        <Style Selector="ContentPage.notes">
+            <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+        </Style>
+    </Window.Styles>
     <TabbedPage x:Name="tabs" TabPlacement="Top" SelectedIndex="0">
         <NavigationPage x:Name="stack" Header="Stack">
             <ContentPage Header="Destinations">
@@ -88,6 +93,7 @@ function New-PlacePanel($place) {
 function Show-Notes {
     if ($ui.stack.IsNavigating) { return }
     $page = [ContentPage]@{ Header = 'Trip notes' }
+    $page.Classes.Add('notes')
     $panel = [StackPanel]@{ Margin = 24; Spacing = 16 }
     $panel.Children.Add([TextBlock]@{ Text = 'Trip notes'; FontSize = 20; FontWeight = 'SemiBold' })
     $text = if ($ui.note.Text) { $ui.note.Text } else { 'No notes yet. Add one on the first page.' }

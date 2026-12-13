@@ -8,7 +8,7 @@ public class EventArgsStore : Singleton<EventArgsStore>
         public int ReferenceCount { get; set; } = 1;
     }
 
-    private readonly Dictionary<object, Entry> _entries = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, Entry> _entries = [with(ReferenceEqualityComparer.Instance)];
 
     public ObjectId Register(
         CommandQueueId queueId,

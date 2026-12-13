@@ -2,7 +2,7 @@
 
 internal sealed class WeakReferenceObjectStore
 {
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private readonly Dictionary<string, WeakReference<object>> _objects = [];
 
     public void RegisterObject(ObjectId id, object obj)

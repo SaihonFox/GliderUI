@@ -7,6 +7,8 @@ namespace RpcUIShell.Generator;
 [Generator(LanguageNames.CSharp)]
 public class Generator : IIncrementalGenerator
 {
+    private static readonly object s_generationLock = new();
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         context.RegisterPostInitializationOutput(AttributeGenerator.Generate);
@@ -36,28 +38,36 @@ public class Generator : IIncrementalGenerator
             if (apiText is null)
                 return;
 
-            LoadApi(apiText.ToString());
-
-            var configOptionsProvider = providers.Left.Right;
-            if (configOptionsProvider.GlobalOptions.TryGetValue("build_property.RpcUIShellGenerator_TypeMappingRootNamespace", out var rootNamespace))
+            // Client and server compilations can share the same generator assembly.
+            lock (s_generationLock)
             {
-                TypeMappingGenerator.Generate(sourceProductionContext, rootNamespace);
+                try
+                {
+                    LoadApi(apiText.ToString());
+
+                    var configOptionsProvider = providers.Left.Right;
+                    if (configOptionsProvider.GlobalOptions.TryGetValue("build_property.RpcUIShellGenerator_TypeMappingRootNamespace", out var rootNamespace))
+                    {
+                        TypeMappingGenerator.Generate(sourceProductionContext, rootNamespace);
+                    }
+
+                    if (configOptionsProvider.GlobalOptions.TryGetValue("build_property.RpcUIShellGenerator_GenerateApi", out var generateApi))
+                    {
+                        var surpressMethodByNameAttributes = providers.Right.Left;
+                        var surpressPropertyByNameAttributes = providers.Right.Right;
+                        AttributeGenerator.InitSurpressDictionary(
+                            surpressMethodByNameAttributes,
+                            surpressPropertyByNameAttributes);
+
+                        ApiGenerator.Generate(sourceProductionContext);
+                    }
+                }
+                finally
+                {
+                    AttributeGenerator.TermSurpressDictionary();
+                    UnloadApi();
+                }
             }
-
-            if (configOptionsProvider.GlobalOptions.TryGetValue("build_property.RpcUIShellGenerator_GenerateApi", out var generateApi))
-            {
-                var surpressMethodByNameAttributes = providers.Right.Left;
-                var surpressPropertyByNameAttributes = providers.Right.Right;
-                AttributeGenerator.InitSurpressDictionary(
-                    surpressMethodByNameAttributes,
-                    surpressPropertyByNameAttributes);
-
-                ApiGenerator.Generate(sourceProductionContext);
-
-                AttributeGenerator.TermSurpressDictionary();
-            }
-
-            UnloadApi();
         });
     }
 

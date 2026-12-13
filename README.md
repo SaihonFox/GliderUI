@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/aa53a0b8-d478-4897-bc82-d10c804c98b1
 
 ## Requirements
 
-- PowerShell 7.4 or newer
+- PowerShell 7.7 or newer
 - Windows (win-x64/win-arm64), macOS (osx-arm64) or Linux (linux-x64/linux-arm64)
 
 ## Installation

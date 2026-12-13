@@ -72,8 +72,8 @@ public class Invoker : Singleton<Invoker>
             insertIndex = firstGenericArgumentSeparator;
         }
 
-        int lastNestedClassSeparator = interfaceFullName.LastIndexOf('+', insertIndex - 1);
-        int lastGenericTypeSeparator = interfaceFullName.LastIndexOf('`', insertIndex - 1);
+        int lastNestedClassSeparator = interfaceFullName.LastIndexOf('+', insertIndex - 1, StringComparison.Ordinal);
+        int lastGenericTypeSeparator = interfaceFullName.LastIndexOf('`', insertIndex - 1, StringComparison.Ordinal);
         if (lastNestedClassSeparator >= 0)
         {
             if (lastNestedClassSeparator < lastGenericTypeSeparator)

@@ -1,5 +1,37 @@
 # Examples
 
+Run an example from the repository root in PowerShell with GliderUI and the matching server installed. For example, run `./examples/Animations.ps1`. To test a local build, import the local module first as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## [Animations.ps1](./Animations.ps1)
+
+Compare translation, opacity and rotation using native Avalonia keyframes. Stop, play or restart the three animations together.
+
+## [ThemeEditor.ps1](./ThemeEditor.ps1)
+
+Switch between light and dark mode, choose a swatch or enter a hex color, and adjust corner radii. Copy the generated button XAML to reuse the style. Changes apply only to the preview.
+
+## [ControlGallery.ps1](./ControlGallery.ps1)
+
+Search 21 interactive controls by name or category. Select a control to try it, inspect its tab-indented XAML or reset its state.
+
+## [MVVM.ps1](./MVVM.ps1)
+
+Add a task, mark it complete, reopen it or remove it. The model stores tasks in memory. The view model exposes a GliderUI `DataSource` and an observable collection. Two-way bindings track the draft and selection. Button handlers forward actions to the view model.
+
+## [Navigation.ps1](./Navigation.ps1)
+
+Use the tabs to explore the same three destinations in different ways.
+
+- **Stack** uses `NavigationPage`. Enter a note, open a city, view the note on a modal page and go back.
+- **Carousel** uses `CarouselPage`. Move between destinations with Previous and Next or swipe.
+- **Drawer** uses `DrawerPage`. Select a city in the side menu to replace the current page without adding a back entry.
+
+The outer `TabbedPage` keeps each tab's navigation state separate.
+
+## [RestClient.ps1](./RestClient.ps1)
+
+Choose an HTTP method, enter a URL, add one header per line and optionally supply a request body. Send runs in a background runspace. Inspect the response status, duration, size, headers and formatted JSON. Cancel stops an active request. The client displays redirects, limits responses to 1 MiB and times out after 30 seconds.
+
 ## [BasicInput.ps1](./BasicInput.ps1)
 
 <img width="437" height="445" alt="image" src="https://github.com/user-attachments/assets/48c17349-cbad-43c4-ab74-16e895277152" />

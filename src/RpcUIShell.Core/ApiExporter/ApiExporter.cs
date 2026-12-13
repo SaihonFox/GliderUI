@@ -398,14 +398,14 @@ public class ApiExporter
     private string GetPropertyName(PropertyInfo propertyInfo)
     {
         var name = propertyInfo.Name;
-        int dot = name.LastIndexOf('.');
+        int dot = name.LastIndexOf('.', StringComparison.Ordinal);
         return name[(dot + 1)..];
     }
 
     private string GetPropertyName(FieldInfo fieldInfo)
     {
         var name = fieldInfo.Name;
-        int dot = name.LastIndexOf('.');
+        int dot = name.LastIndexOf('.', StringComparison.Ordinal);
         return name[(dot + 1)..];
     }
 
@@ -490,7 +490,7 @@ public class ApiExporter
     private string GetMethodName(MethodInfo methodInfo)
     {
         var name = methodInfo.Name;
-        int dot = name.LastIndexOf('.');
+        int dot = name.LastIndexOf('.', StringComparison.Ordinal);
         return name[(dot + 1)..];
     }
 
@@ -905,7 +905,7 @@ public class ApiExporter
     private string GetEventName(EventInfo eventInfo)
     {
         var name = eventInfo.Name;
-        int dot = name.LastIndexOf('.');
+        int dot = name.LastIndexOf('.', StringComparison.Ordinal);
         return name[(dot + 1)..];
     }
 

@@ -9,7 +9,7 @@ namespace GliderUI;
 public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUIObject
 #pragma warning restore CA1710
 {
-    private readonly HashSet<string> _memberNames = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _memberNames = [with(StringComparer.OrdinalIgnoreCase)];
 
     public ObjectId GliderUIObjectId { get; protected set; } = new();
 
@@ -22,7 +22,7 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
     {
         get
         {
-            List<object?> values = new(_memberNames.Count);
+            List<object?> values = [with(_memberNames.Count)];
             foreach (string name in _memberNames)
             {
                 var value = GetMember(name);
@@ -193,7 +193,7 @@ public class DataSource : DynamicObject, IDictionary<string, object?>, IGliderUI
 
     private List<KeyValuePair<string, object?>> GetKeyValueList()
     {
-        List<KeyValuePair<string, object?>> list = new(_memberNames.Count);
+        List<KeyValuePair<string, object?>> list = [with(_memberNames.Count)];
         foreach (string memberName in _memberNames)
         {
             _ = TryGetMember(memberName, out object? value);

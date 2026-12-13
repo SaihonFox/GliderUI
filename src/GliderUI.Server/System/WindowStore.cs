@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using RpcUIShell.Core;
 
@@ -12,19 +11,7 @@ internal sealed class WindowStore : Singleton<WindowStore>, IWindowStore
         public int RunningEventCallbackCount { get; set; }
     }
 
-    private sealed class Comparer : IEqualityComparer<object>
-    {
-        public new bool Equals(object? x, object? y)
-        {
-            return ReferenceEquals(x, y);
-        }
-        public int GetHashCode(object obj)
-        {
-            return RuntimeHelpers.GetHashCode(obj);
-        }
-    }
-
-    private readonly Dictionary<Window, WindowProperty> _windowProperties = new(new Comparer());
+    private readonly Dictionary<Window, WindowProperty> _windowProperties = [with(ReferenceEqualityComparer.Instance)];
 
     public WindowStore()
     {

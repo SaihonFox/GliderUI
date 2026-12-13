@@ -2,9 +2,9 @@
 
 internal sealed class ClassTypeObjectStore
 {
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private readonly Dictionary<string, object> _objects = [];
-    private readonly Dictionary<object, string> _ids = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, string> _ids = [with(ReferenceEqualityComparer.Instance)];
 
     public void RegisterObject(ObjectId id, object obj)
     {

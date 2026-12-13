@@ -1,5 +1,5 @@
-$script:clientNetVersion = 'net8.0'
-$script:serverNetVersion = 'net10.0'
+$script:clientNetVersion = 'net11.0'
+$script:serverNetVersion = 'net11.0'
 $script:supportedServerRids = @(
     'win-x64'
     'win-arm64'

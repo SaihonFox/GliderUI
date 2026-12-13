@@ -10,7 +10,7 @@ public class CommandServer : Singleton<CommandServer>
     private string _pipeName = "";
     private Thread? _thread;
     private JsonRpc? _rpc;
-    private readonly object _rpcInitLock = new();
+    private readonly Lock _rpcInitLock = new();
     private readonly JoinableTaskFactory _joinableTaskFactory = new(new JoinableTaskContext());
 
     private readonly ConcurrentDictionary<CommandQueueId, Queue<Action>> _commandQueues = new();

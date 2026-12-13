@@ -25,7 +25,7 @@
     Description = 'Cross-platform Desktop GUI framework for PowerShell powered by Avalonia'
 
     # Minimum version of the PowerShell engine required by this module
-    PowerShellVersion = '7.4'
+    PowerShellVersion = '7.7'
 
     # Name of the PowerShell host required by this module
     # PowerShellHostName = ''

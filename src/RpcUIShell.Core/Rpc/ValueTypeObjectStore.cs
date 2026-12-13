@@ -2,7 +2,7 @@
 
 internal sealed class ValueTypeObjectStore
 {
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private readonly Dictionary<string, object> _objects = [];
     private readonly Dictionary<object, List<string>> _ids = [];
 

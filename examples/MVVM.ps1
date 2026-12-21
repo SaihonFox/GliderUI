@@ -38,7 +38,7 @@ function Update-TaskState($vm) {
     $index = $vm.Data.Index
     $valid = $index -ge 0 -and $index -lt $vm.Items.Count
     $vm.Data.CanEdit = $valid
-    $vm.Data.ToggleLabel = if ($valid -and $vm.Items[$index].Completed) { 'Reopen' } else { 'Complete' }
+    $vm.Data.ToggleLabel = $valid -and $vm.Items[$index].Completed ? 'Reopen' : 'Complete'
     $done = @($vm.Items | Where-Object Completed).Count
     $vm.Data.Summary = "$done of $($vm.Items.Count) completed"
 }
@@ -64,7 +64,7 @@ function Switch-TaskState($vm) {
     if ($index -lt 0 -or $index -ge $vm.Items.Count) { return }
     $item = $vm.Items[$index]
     $item.Completed = !$item.Completed
-    $vm.Rows[$index].Status = if ($item.Completed) { 'Done' } else { 'Open' }
+    $vm.Rows[$index].Status = $item.Completed ? 'Done' : 'Open'
     Update-TaskState $vm
 }
 
@@ -83,7 +83,8 @@ $xamlString = @'
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="MVVM Task List"
-    Width="600" Height="460" MinWidth="460" MinHeight="360">
+    Width="600" Height="460"
+	WindowStartupLocation="CenterScreen">
     <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox x:Name="draft" Text="{Binding Draft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

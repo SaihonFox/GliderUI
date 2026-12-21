@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="GliderUI.ApiExporter/GliderUI.ApiExporter.csproj" />
+  <Project Path="GliderUI.Server/GliderUI.Server.csproj" />
+  <Project Path="GliderUI/GliderUI.csproj" />
+  <Project Path="RpcUIShell.Core/RpcUIShell.Core.csproj" />
+  <Project Path="RpcUIShell.Generator/RpcUIShell.Generator.csproj" />
+</Solution>

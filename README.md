@@ -17,24 +17,45 @@ https://github.com/user-attachments/assets/aa53a0b8-d478-4897-bc82-d10c804c98b1
 - PowerShell 7.7 or newer
 - Windows (win-x64/win-arm64), macOS (osx-arm64) or Linux (linux-x64/linux-arm64)
 
-## Installation
+## Running the .NET 11 checkout
+
+Use the .NET 11 SDK specified in [global.json](src/global.json). From the repository root in PowerShell 7.7 or later, run the following commands.
+
+```powershell
+./Build.ps1
+./examples/QuickStart.ps1
+```
+
+The first build creates `Api.xml` automatically. Use `./Build.ps1 -ExportApi` to regenerate it after changing the exported API. Examples load the local module. Start a fresh session if another build is already loaded. For your own scripts, use `Import-Module ./module/GliderUI`.
+
+## Installing a published release
+
+Gallery releases can target an earlier runtime. Use the source build above to test this branch.
 
 ```powershell
 Install-PSResource -Name GliderUI
 ```
 
-After installing the core module, you need to install the server for your current platform:
+### Server management
+
+On the first foreground import, GliderUI looks for the exact server version for your platform. If the executable is missing, it installs or repairs the package from PSGallery for the current user. PowerShell may ask you to confirm the repository. Older versions stay installed. After updating the module, open a fresh PowerShell session.
+
+Set `$env:GLIDERUI_AUTO_INSTALL = '0'` before importing to disable downloads. For offline use, install the matching server package ahead of time. To repair an installation manually, use `Install-GLIServer -Reinstall` in a working session.
+
+The client looks for its sibling server under `module`. An explicit server root or a source checkout with a sibling server manifest requires a matching local build and never downloads a replacement.
+
+### XAML hot reload
 
 ```powershell
-Install-GLIServer
+Import-Module ./module/GliderUI
+Show-GLIXaml ./examples/HotReload.axaml -HotReload
 ```
 
-When updating the module, always run `Install-GLIServer` as well to update the server. Since the server executable is relatively large, we recommend using the `-UninstallOldVersions` parameter to remove older versions:
+For the interactive example with bindings and a click handler, run `./examples/HotReload.ps1`. Change the heading or spacing in [HotReload.axaml](./examples/HotReload.axaml) and save. Close the window to stop watching.
 
-```powershell
-Update-PSResource -Name GliderUI
-Install-GLIServer -UninstallOldVersions
-```
+Use a trusted XAML file with a `UserControl` or another child control as its root. The command creates the window. It checks the file about four times per second and replaces the view after successful parsing. Invalid edits keep the previous view visible and produce a warning. Without `-HotReload`, the file loads once.
+
+Keep state in a `DataSource` passed to `-DataContext`. Use `-OnLoaded { param($view, $window) ... }` to wire handlers on each new view. Unbound control state resets. Changes to PowerShell code or other files require restarting the example.
 
 ## Quick Start
 

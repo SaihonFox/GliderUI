@@ -3,7 +3,7 @@ using RpcUIShell.Core;
 
 namespace RpcUIShell.Generator;
 
-internal class ObjectDef
+internal sealed class ObjectDef
 {
     private readonly Api.ObjectDef _apiObjectDef;
 
@@ -112,7 +112,7 @@ internal class ObjectDef
         }
     }
 
-    private class GetterSetter
+    private sealed class GetterSetter
     {
         public Api.MethodDef? Getter { get; set; }
         public Api.MethodDef? Setter { get; set; }
@@ -132,8 +132,8 @@ internal class ObjectDef
             if (method.ExplicitInterfaceType is null)
                 continue;
 
-            bool isGetter = (method.Name is not null) && method.Name.StartsWith("get_");
-            bool isSetter = (method.Name is not null) && method.Name.StartsWith("set_");
+            bool isGetter = (method.Name is not null) && method.Name.StartsWith("get_", StringComparison.Ordinal);
+            bool isSetter = (method.Name is not null) && method.Name.StartsWith("set_", StringComparison.Ordinal);
 
             if (!isGetter && !isSetter)
                 continue;
@@ -1136,7 +1136,7 @@ internal class ObjectDef
                         TypeDef interfaceJ = Interfaces[j];
                         if (interfaceJ.IsGenericType && (id == interfaceJ.GetId()))
                         {
-                            if (interfaceJ.GenericArguments.Any(genericArgument => genericArgument.IsGenericTypeParameter))
+                            if (interfaceJ.GenericArguments?.Any(genericArgument => genericArgument.IsGenericTypeParameter) == true)
                             {
                                 valid = false;
                                 break;

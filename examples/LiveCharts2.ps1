@@ -8,9 +8,11 @@ using namespace GliderUI.Avalonia.Markup.Xaml
 using namespace GliderUI.LiveChartsCore.SkiaSharpView
 using namespace GliderUI.LiveChartsCore.SkiaSharpView.Avalonia
 
-if (-not (Get-Module GliderUI)) {
-    Import-Module GliderUI
-}
+#Requires -Version 7.7
+
+$localModule = Join-Path $PSScriptRoot '../module/GliderUI/GliderUI.psd1'
+if (!(Test-Path -LiteralPath $localModule)) { $localModule = 'GliderUI' }
+Import-Module $localModule -ErrorAction Stop
 
 function Main() {
     $win = [Window]::new()

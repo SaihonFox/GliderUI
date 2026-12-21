@@ -1,6 +1,6 @@
 ﻿namespace RpcUIShell.Generator;
 
-internal class SpecializedMethodGenerator
+internal sealed class SpecializedMethodGenerator
 {
     public static bool Generate(CodeWriter codeWriter, MethodDef methodDef)
     {
@@ -36,7 +36,7 @@ internal class SpecializedMethodGenerator
         var methodName = methodDef.GetName();
         if (methodDef.ImplementsGlobalSystemInterface &&
             (isInterfaceImpl || !methodDef.ObjectDef.Type.IsInterface) &&
-            methodName.EndsWith("CopyTo") &&
+            methodName.EndsWith("CopyTo", StringComparison.Ordinal) &&
             methodDef.Parameters.Count == 2 &&
             methodDef.Parameters[0].Type.IsArray &&
             methodDef.Parameters[1].Type.GetName() == "int")
@@ -80,7 +80,7 @@ internal class SpecializedMethodGenerator
                 """);
             return true;
         }
-        else if (methodName.EndsWith("GetAwaiter") &&
+        else if (methodName.EndsWith("GetAwaiter", StringComparison.Ordinal) &&
                 methodDef.Parameters.Count == 0)
         {
             // If the object is awaitable, add WaitForCompleted() method.

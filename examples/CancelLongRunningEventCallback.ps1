@@ -2,9 +2,11 @@ using namespace GliderUI
 using namespace GliderUI.Avalonia
 using namespace GliderUI.Avalonia.Controls
 
-if (-not (Get-Module GliderUI)) {
-    Import-Module GliderUI
-}
+#Requires -Version 7.7
+
+$localModule = Join-Path $PSScriptRoot '../module/GliderUI/GliderUI.psd1'
+if (!(Test-Path -LiteralPath $localModule)) { $localModule = 'GliderUI' }
+Import-Module $localModule -ErrorAction Stop
 
 $win = [Window]::new()
 $win.Title = 'Cancel Long-Running EventCallback'

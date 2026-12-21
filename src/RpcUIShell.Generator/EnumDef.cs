@@ -2,7 +2,7 @@
 
 namespace RpcUIShell.Generator;
 
-internal class EnumDef
+internal sealed class EnumDef
 {
     private readonly Api.EnumDef _apiEnumDef;
 

@@ -2,7 +2,7 @@
 
 namespace RpcUIShell.Generator;
 
-internal class TypeDef
+internal sealed class TypeDef
 {
     private readonly string _name = "";
     private readonly Api.TypeDef _apiTypeDef;
@@ -73,7 +73,7 @@ internal class TypeDef
             IsGlobalSystemInterface = true;
             _name = $"{Generator.Api!.ModuleName}.{originalTypeName}";
         }
-        else if (originalTypeName.StartsWith(Generator.Api!.ServerName))
+        else if (originalTypeName.StartsWith(Generator.Api!.ServerName, StringComparison.Ordinal))
         {
             _name = originalTypeName.Replace(Generator.Api!.ServerName, Generator.Api!.ModuleName);
         }
@@ -356,7 +356,7 @@ internal class TypeDef
                 genericArgumentsNames = genericArgumentsNames.Where(t => !parentGenericArgumentsNames.Contains(t));
             }
 
-            if (genericArgumentsNames.Count() != 0)
+            if (genericArgumentsNames.Any())
             {
                 return $"<{string.Join(", ", genericArgumentsNames)}>";
             }

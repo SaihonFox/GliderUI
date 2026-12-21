@@ -35,16 +35,17 @@ When you make a code contribution, you must agree that the content you submit is
 
 ### Build and Test
 
-Before building the project, you need .NET SDK installed. Follow the steps in the [Microsoft documentation](https://learn.microsoft.com/en-us/dotnet/core/install/) and install the latest SDK. After getting the access to the `donet` command, you can build the project by calling the build script:
+Use PowerShell 7.7 or later and the [.NET 11 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/) specified in [global.json](src/global.json). All projects target `net11.0`, including the internal Roslyn generator. Build with the .NET 11 SDK compiler. The first build exports the API automatically. Run `./Build.ps1 -ExportApi` to refresh it.
 
 ```powershell
 & .\Build.ps1
 ```
 
-After the build, basic functionalities that are not dependent to the interactive part can be tested using Pester:
+Check server selection and XAML hot reload after building. The second test opens and closes a window.
 
 ```powershell
-& .\tests\RunPesterTests.ps1
+.\tests\ServerManagement.ps1
+.\tests\HotReload.ps1
 ```
 
 For interactive testing on the console, we recommend that you install [RestartableSession](https://github.com/mdgrs-mei/RestartableSession) module. Once installed, you can set up a testing console by running this script:

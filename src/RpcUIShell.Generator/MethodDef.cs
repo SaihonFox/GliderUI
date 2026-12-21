@@ -2,7 +2,7 @@
 
 namespace RpcUIShell.Generator;
 
-internal class MethodDef
+internal sealed class MethodDef
 {
     private readonly Api.MethodDef _apiMethodDef;
     private readonly MemberDefType _memberDefType;

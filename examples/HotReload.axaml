@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="Edit HotReload.axaml and save" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Text="Try changing the heading or spacing. Bound values survive each reload."
+                   TextWrapping="Wrap" />
+        <TextBox x:Name="nameBox" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <TextBlock Text="{Binding Name}" FontSize="18" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button x:Name="increment" Content="Increment" Classes="accent" />
+            <TextBlock Text="{Binding Clicks}" VerticalAlignment="Center" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

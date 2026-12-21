@@ -3,7 +3,7 @@ using RpcUIShell.Core;
 
 namespace RpcUIShell.Generator;
 
-internal class ParameterDef
+internal sealed class ParameterDef
 {
     private readonly Api.ParameterDef _apiParameterDef;
 

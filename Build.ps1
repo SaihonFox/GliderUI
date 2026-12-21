@@ -7,6 +7,8 @@ param (
     [Switch]$ExportApi
 )
 
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 $originalProgressPreference = $ProgressPreference
 $ProgressPreference = 'SilentlyContinue'
 
@@ -48,29 +50,27 @@ function CopyFolderItems($FolderPath, $Destination) {
     }
 }
 
-Push-Location $src
-$dotnetExeVersion = dotnet --version
-Write-Host "dotnet.exe version: $dotnetExeVersion"
-Pop-Location
-
-Remove-Item -Path $clientOut -Recurse -ErrorAction Ignore
-
-if ($ExportApi) {
-    Push-Location $apiSrc
-    dotnet publish -c $Configuration -o $apiPublish
-    Pop-Location
-
-    Remove-Item -Path $apiXml -ErrorAction Ignore
-    Start-Process -FilePath $apiExporter -ArgumentList $apiXml -Wait
+function PublishProject($Project, $Output, $Runtime) {
+    Push-Location $Project
+    try {
+        $options = if ($Runtime) { @("-r", $Runtime) } else { @() }
+        dotnet publish -c $Configuration -o $Output @options
+        if ($LASTEXITCODE) { throw "Publish failed for $Project." }
+    } finally {
+        Pop-Location
+    }
 }
 
-Push-Location $depSrc
-dotnet publish -c $Configuration -o $depPublish
-Pop-Location
+if ($ExportApi -or !(Test-Path -LiteralPath $apiXml -PathType Leaf)) {
+    PublishProject $apiSrc $apiPublish
+    $export = Start-Process -FilePath $apiExporter -ArgumentList ('"{0}"' -f $apiXml) -Wait -PassThru
+    if ($export.ExitCode -ne 0 -or !(Test-Path -LiteralPath $apiXml -PathType Leaf)) {
+        throw "API export failed with exit code $($export.ExitCode)."
+    }
+}
 
-Push-Location $clientSrc
-dotnet publish -c $Configuration -o $clientPublish
-Pop-Location
+PublishProject $depSrc $depPublish
+PublishProject $clientSrc $clientPublish
 
 # Filter deps files.
 Get-ChildItem -Path $depPublish -Recurse -File | Where-Object {
@@ -94,6 +94,7 @@ Get-ChildItem -Path $clientPublish -Recurse -Directory | Where-Object {
 } | Remove-Item -Force
 
 # Output.
+if (Test-Path -LiteralPath $clientOut) { Remove-Item -LiteralPath $clientOut -Recurse }
 CopyFolderItems -FolderPath $clientPublish -Destination $clientOut
 CopyFolderItems -FolderPath $depPublish -Destination $depOut
 
@@ -101,11 +102,8 @@ CopyFolderItems -FolderPath $depPublish -Destination $depOut
 function BuildServer($Rid) {
     $serverPublish = [System.IO.Path]::GetFullPath("$serverSrc/bin/$Configuration/$($script:serverNetVersion)/$Rid/publish/")
     $serverOut = "$moduleDir/GliderUI.Server.$Rid/bin/$($script:serverNetVersion)"
-    Remove-Item -Path $serverOut -Recurse -ErrorAction Ignore
-
-    Push-Location $serverSrc
-    dotnet publish -c $Configuration -o $serverPublish -r $Rid
-    Pop-Location
+    PublishProject $serverSrc $serverPublish $Rid
+    if (Test-Path -LiteralPath $serverOut) { Remove-Item -LiteralPath $serverOut -Recurse }
 
     # Output.
     CopyFolderItems -FolderPath $serverPublish -Destination $serverOut

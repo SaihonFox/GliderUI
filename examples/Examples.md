@@ -1,6 +1,6 @@
 # Examples
 
-Run an example from the repository root in PowerShell with GliderUI and the matching server installed. For example, run `./examples/Animations.ps1`. To test a local build, import the local module first as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+In PowerShell 7.7 or later, run `./Build.ps1` once from the repository root with the .NET 11 SDK installed. Then run `./examples/Animations.ps1` or another example directly. Scripts outside the checkout fall back to the installed GliderUI module.
 
 ## [Animations.ps1](./Animations.ps1)
 
@@ -13,6 +13,10 @@ Switch between light and dark mode, choose a swatch or enter a hex color, and ad
 ## [ControlGallery.ps1](./ControlGallery.ps1)
 
 Search 21 interactive controls by name or category. Select a control to try it, inspect its tab-indented XAML or reset its state.
+
+## [HotReload.ps1](./HotReload.ps1)
+
+Run `./examples/HotReload.ps1`. Enter text, click Increment, then change the heading or spacing in [HotReload.axaml](./HotReload.axaml) and save. The window and bound values survive the reload. Correct invalid edits and save again to resume.
 
 ## [MVVM.ps1](./MVVM.ps1)
 

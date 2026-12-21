@@ -1,6 +1,6 @@
 ﻿namespace RpcUIShell.Generator;
 
-internal class SignatureStore
+internal sealed class SignatureStore
 {
     private readonly List<ObjectDef> _objectDefs = [];
     private readonly List<string> _strings = [];

@@ -10,7 +10,7 @@ internal static class AttributeGenerator
     private static readonly string s_surpressPropertyByNameAttributeName = "SurpressGeneratorPropertyByNameAttribute";
     private static readonly Dictionary<string, SurpressedClass> s_surpressedClasses = [];
 
-    private class SurpressedClass
+    private sealed class SurpressedClass
     {
         private readonly HashSet<string> _methodNames = [];
         private readonly HashSet<string> _propertyNames = [];

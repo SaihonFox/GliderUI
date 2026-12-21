@@ -1,13 +1,12 @@
 ﻿
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace RpcUIShell.Generator;
 
-internal class CodeWriter
+internal sealed class CodeWriter
 {
     private readonly StringBuilder _builder = new();
-    private int _indentLevel = 0;
+    private int _indentLevel;
     private string _indentString = "";
     private bool _isNewLineReserved;
     private const int _tabSpace = 4;
@@ -29,7 +28,7 @@ internal class CodeWriter
             _isNewLineReserved = false;
         }
 
-        var lines = Regex.Split(str, "\r\n|\n");
+        var lines = str.Split(["\r\n", "\n"], StringSplitOptions.None);
         foreach (var line in lines)
         {
             _ = _builder.Append(_indentString);

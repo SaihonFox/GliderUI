@@ -21,6 +21,9 @@ Returns the installed module object from Install-PSResource.
 .PARAMETER TrustRepository
 Passed to the TrustRepository parameter of Install-PSResource.
 
+.PARAMETER Reinstall
+Replace an incomplete installation of the current server version.
+
 .PARAMETER UninstallOldVersions
 Removes older installed versions of the GliderUI server module after a successful install.
 
@@ -56,6 +59,8 @@ function Install-GLIServer {
         [Switch]$TrustRepository,
 
         [Parameter(ValueFromPipelineByPropertyName = $true)]
+        [Switch]$Reinstall,
+
         [Switch]$UninstallOldVersions
     )
 
@@ -66,8 +71,10 @@ function Install-GLIServer {
         Name = $moduleName
         Version = $version
         PassThru = $true
-        Prerelease = $PSBoundParameters.ContainsKey('Prerelease')
-        TrustRepository = $PSBoundParameters.ContainsKey('TrustRepository')
+        Prerelease = $Prerelease.IsPresent
+        TrustRepository = $TrustRepository.IsPresent
+        Reinstall = $Reinstall.IsPresent
+        ErrorAction = 'Stop'
     }
 
     if ($PSBoundParameters.ContainsKey('Repository')) {
@@ -82,6 +89,10 @@ function Install-GLIServer {
         if ($null -eq $installedModule) {
             return
         }
+
+        $serverExePath = GetServerExePath
+        if (!$serverExePath) { throw "Missing executable after installing $moduleName $version." }
+        SetServerExecutablePermission $serverExePath
 
         if ($PassThru) {
             $installedModule
@@ -103,22 +114,5 @@ function Install-GLIServer {
                 }
             }
         }
-    }
-
-    if ($IsWindows) {
-        return
-    }
-
-    $serverExePath = GetServerExePath
-    & test -x $serverExePath
-    if ($LASTEXITCODE -eq 0) {
-        # Already has permission.
-        Write-Host "[$serverExePath] already has permission."
-        return
-    }
-
-    if ($PSCmdlet.ShouldProcess($serverExePath, "chmod '+x'")) {
-        Write-Host "Adding execute permission to [$serverExePath]."
-        & chmod '+x' $serverExePath
     }
 }

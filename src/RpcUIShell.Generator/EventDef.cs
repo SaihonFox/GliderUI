@@ -2,7 +2,7 @@
 
 namespace RpcUIShell.Generator;
 
-internal class EventDef
+internal sealed class EventDef
 {
     private readonly Api.EventDef _apiEventDef;
     private readonly MemberDefType _memberDefType;

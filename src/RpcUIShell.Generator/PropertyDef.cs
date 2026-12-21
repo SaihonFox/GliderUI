@@ -2,7 +2,7 @@
 
 namespace RpcUIShell.Generator;
 
-internal class PropertyDef
+internal sealed class PropertyDef
 {
     private readonly MemberDefType _memberDefType;
     private readonly List<ParameterDef>? _indexParameters;

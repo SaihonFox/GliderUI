@@ -2,11 +2,12 @@ using namespace GliderUI
 using namespace GliderUI.Avalonia.Controls
 using namespace GliderUI.Avalonia.Markup.Xaml
 
-#Requires -Version 7.4
 $ErrorActionPreference = 'Stop'
-if (-not (Get-Module GliderUI)) {
-    Import-Module GliderUI
-}
+#Requires -Version 7.7
+
+$localModule = Join-Path $PSScriptRoot '../module/GliderUI/GliderUI.psd1'
+if (!(Test-Path -LiteralPath $localModule)) { $localModule = 'GliderUI' }
+Import-Module $localModule -ErrorAction Stop
 
 # Model. The task list has no dependency on Avalonia.
 class TodoItem {

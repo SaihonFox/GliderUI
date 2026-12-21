@@ -5,11 +5,12 @@ using namespace GliderUI.Avalonia.Markup.Xaml
 using namespace GliderUI.Avalonia.Media
 using namespace GliderUI.Avalonia.Styling
 
-#Requires -Version 7.4
 $ErrorActionPreference = 'Stop'
-if (-not (Get-Module GliderUI)) {
-    Import-Module GliderUI
-}
+#Requires -Version 7.7
+
+$localModule = Join-Path $PSScriptRoot '../module/GliderUI/GliderUI.psd1'
+if (!(Test-Path -LiteralPath $localModule)) { $localModule = 'GliderUI' }
+Import-Module $localModule -ErrorAction Stop
 
 $xamlString = @'
 <Window

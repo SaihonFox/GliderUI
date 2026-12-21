@@ -15,7 +15,14 @@ if (WriteErrorIfRidNotSupported) {
 }
 
 $clientDll = "$PSScriptRoot/bin/$($script:clientNetVersion)/GliderUI.dll"
-Import-Module $clientDll
+if (!(Test-Path -LiteralPath $clientDll -PathType Leaf)) {
+    throw "Missing $clientDll. Run ./Build.ps1 in the repository or reinstall the module."
+}
+$engineType = 'GliderUI.Engine' -as [type]
+if ($engineType -and $engineType.Assembly.Location -ne [IO.Path]::GetFullPath($clientDll)) {
+    throw 'Another GliderUI assembly is loaded. Start a fresh PowerShell session.'
+}
+Import-Module $clientDll -ErrorAction Stop
 
 $script:isMainRunspace = $false
 if ($IsForegroundRunspace) {
@@ -29,27 +36,16 @@ $MyInvocation.MyCommand.ScriptBlock.Module.OnRemove = {
     }
 }
 
-$serverPath = $null
-if ($script:isMainRunspace) {
-    $serverPath = GetServerExePath $ServerModuleRoot
-    if ($null -eq $serverPath) {
-        return
-    }
-
-    if (-not $IsWindows) {
-        & test -x $serverPath
-        if ($LASTEXITCODE -ne 0) {
-            Write-Warning "[$serverPath] does not have execute permission. Skip initializing the module."
-            return
-        }
-    }
-}
-
 $modulePath = $MyInvocation.MyCommand.Path
-$useTimerEvent = $IsForegroundRunspace
 if ($script:isMainRunspace) {
-    [GliderUI.Engine]::Get().InitMainRunspace($serverPath, $host, $modulePath, $useTimerEvent)
+    try {
+        $serverPath = ResolveServerExecutable $ServerModuleRoot
+        [GliderUI.Engine]::Get().InitMainRunspace($serverPath, $host, $modulePath, $IsForegroundRunspace)
+    } catch {
+        [GliderUI.Engine]::Get().ReleaseMainRunspace()
+        $script:isMainRunspace = $false
+        throw
+    }
 } else {
-    [GliderUI.Engine]::Get().InitSubRunspace($useTimerEvent)
+    [GliderUI.Engine]::Get().InitSubRunspace($IsForegroundRunspace)
 }
-

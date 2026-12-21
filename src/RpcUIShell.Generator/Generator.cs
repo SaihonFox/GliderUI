@@ -1,10 +1,13 @@
-﻿using System.Xml.Serialization;
+﻿using System.Xml;
+using System.Xml.Serialization;
 using Microsoft.CodeAnalysis;
 using RpcUIShell.Core;
 
 namespace RpcUIShell.Generator;
 
+#pragma warning disable RS1041 // This internal generator runs in the .NET 11 SDK compiler.
 [Generator(LanguageNames.CSharp)]
+#pragma warning restore RS1041
 public class Generator : IIncrementalGenerator
 {
     private static readonly object s_generationLock = new();
@@ -15,7 +18,7 @@ public class Generator : IIncrementalGenerator
 
         var additionalTextsProvider = context.AdditionalTextsProvider.Where((text) =>
         {
-            return text.Path.EndsWith("Api.xml");
+            return text.Path.EndsWith("Api.xml", StringComparison.Ordinal);
         }).Collect();
 
         var methodAttributesProvider = context.SyntaxProvider.ForAttributeWithMetadataName(
@@ -75,9 +78,15 @@ public class Generator : IIncrementalGenerator
 
     private static void LoadApi(string content)
     {
-        var stringReader = new StringReader(content);
+        using var input = new StringReader(content);
+        using var reader = XmlReader.Create(input, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null
+        });
         var serializer = new XmlSerializer(typeof(Api));
-        Api = (Api)serializer.Deserialize(stringReader);
+        Api = serializer.Deserialize(reader) as Api
+            ?? throw new InvalidDataException("Invalid API description.");
     }
 
     private static void UnloadApi()
@@ -102,11 +111,11 @@ public class Generator : IIncrementalGenerator
         string serverTypeFullNameWithoutAssembly = serverTypeFullName.Split(',')[0];
         string targetTypeFullNameWithoutAssembly;
 
-        if (serverTypeFullNameWithoutAssembly.StartsWith(Api!.ServerName))
+        if (serverTypeFullNameWithoutAssembly.StartsWith(Api!.ServerName, StringComparison.Ordinal))
         {
             targetTypeFullNameWithoutAssembly = $"{Api!.ModuleName}{serverTypeFullNameWithoutAssembly.Substring(Api!.ServerName.Length)}";
         }
-        else if (serverTypeFullNameWithoutAssembly.StartsWith("RpcUIShell.Core"))
+        else if (serverTypeFullNameWithoutAssembly.StartsWith("RpcUIShell.Core", StringComparison.Ordinal))
         {
             targetTypeFullNameWithoutAssembly = $"{Api!.ModuleName}{serverTypeFullNameWithoutAssembly.Substring("RpcUIShell.Core".Length)}";
         }

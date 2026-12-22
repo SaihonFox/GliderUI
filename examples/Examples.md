@@ -1,5 +1,7 @@
 # Examples
 
+[Run any script directly from GitHub](../README.md#run-an-example-directly-from-github) with PowerShell 7.7+. The same URL works on Windows, Linux x64 and ARM64, and Apple Silicon Macs.
+
 In PowerShell 7.7 or later, run `./Build.ps1` once from the repository root with the .NET 11 SDK installed. Then run `./examples/Animations.ps1` or another example directly. Scripts outside the checkout fall back to the installed GliderUI module.
 
 ## [Animations.ps1](./Animations.ps1)

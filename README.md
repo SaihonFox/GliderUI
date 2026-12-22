@@ -17,6 +17,27 @@ https://github.com/user-attachments/assets/aa53a0b8-d478-4897-bc82-d10c804c98b1
 - PowerShell 7.7 or newer
 - Windows (win-x64/win-arm64), macOS (osx-arm64) or Linux (linux-x64/linux-arm64)
 
+## Run an example directly from GitHub
+
+Open PowerShell 7.7 or later and run the following command.
+
+```powershell
+irm https://raw.githubusercontent.com/SaihonFox/GliderUI/main/examples/Animations.ps1 | iex
+```
+
+From Terminal on Apple Silicon macOS or a Linux desktop, use native PowerShell.
+
+```sh
+pwsh -NoProfile -Command 'irm https://raw.githubusercontent.com/SaihonFox/GliderUI/main/examples/Animations.ps1 | iex'
+```
+
+Replace `Animations.ps1` with [another example](examples/Examples.md). A desktop session is required. Linux builds target glibc on x64 and ARM64. On macOS use native ARM64 PowerShell. No SDK or local checkout is needed.
+
+This command executes the current script and [initializer](bootstrap/Initialize.ps1) from `main`. Run it only if you trust this repository. The initializer reads the [package manifest](https://raw.githubusercontent.com/SaihonFox/GliderUI/packages/manifest.json), downloads the matching client and server once per SHA-256 digest and checks the ZIP before extracting it. The manifest and code share the same trust boundary. The cache is under `GliderUI/Packages` in Windows local app data, macOS `~/Library/Caches` or Linux `$XDG_CACHE_HOME` (default `~/.cache`).
+
+Example edits only require pushing to `main`. GitHub Raw may briefly cache earlier files. The [package workflow](.github/workflows/packages.yml) updates the separate `packages` branch when runtime sources change. To generate the same ZIPs locally run `./Build.ps1 -Configuration Release -BuildAllRuntimes -ExportApi` followed by `./tools/Build-Packages.ps1`.
+
+
 ## Running the .NET 11 checkout
 
 Use the .NET 11 SDK specified in [global.json](src/global.json). From the repository root in PowerShell 7.7 or later, run the following commands.
@@ -27,6 +48,35 @@ Use the .NET 11 SDK specified in [global.json](src/global.json). From the reposi
 ```
 
 The first build creates `Api.xml` automatically. Use `./Build.ps1 -ExportApi` to regenerate it after changing the exported API. Examples load the local module. Start a fresh session if another build is already loaded. For your own scripts, use `Import-Module ./module/GliderUI`.
+
+## Optional standalone Windows and macOS release packages
+
+Build with `./Build.ps1 -BuildAllRuntimes` in PowerShell 7.7 for both targets. Pick a **new public release tag** for each version, then export your script. Substitute your own repository URL.
+
+```powershell
+$base = 'https://github.com/OWNER/REPO/releases/download/animations-1'
+./tools/Export-GLIApplication.ps1 ./examples/Animations.ps1 -BaseUrl $base -Runtime win-x64,osx-arm64 -Output ./dist/animations-1
+```
+
+Create the GitHub release `animations-1` and attach `Animations.ps1`, `Animations-osx-arm64.zip` and `Animations-win-x64.zip` from `dist/animations-1`. The exporter only writes local files. Any HTTPS host serving the files directly works. Use the generated launcher, not the original script in `examples`. In PowerShell, run the following command after publishing.
+
+```powershell
+irm https://github.com/OWNER/REPO/releases/download/animations-1/Animations.ps1 | iex
+```
+
+On an Apple Silicon Mac with native ARM64 PowerShell 7.7 or later, run this in Terminal. Intel Macs and PowerShell running under Rosetta are unsupported.
+
+```sh
+pwsh -NoProfile -Command 'irm https://github.com/OWNER/REPO/releases/download/animations-1/Animations.ps1 | iex'
+```
+
+Only run a launcher you trust. This command immediately executes the response. To inspect it first, download and review the launcher before running it. The launcher checks each ZIP against its embedded SHA-256 digest. The digest cannot protect against someone replacing the launcher itself.
+
+- On Windows the recipient needs Windows PowerShell 5.1 or PowerShell 7 and permission to run scripts. The launcher uses a compatible PowerShell 7.7+ if present, or downloads the official portable PowerShell 7.7.1 ZIP from GitHub. No SDK, system installation or administrator access is required.
+- The application ZIP includes the script, the matching GliderUI modules and the self-contained .NET 11 server. A same-name `.axaml` file is included automatically. Use `-Include ./icon.png,./data.json` for additional files placed next to the script. Review resources for secrets before publishing.
+- The default target is Windows x64. After `./Build.ps1 -BuildAllRuntimes` use `-Runtime win-x64,win-arm64` and upload both ZIPs to support Windows ARM64 as well.
+- Downloads are cached under `%LOCALAPPDATA%\GliderUI\Cache` on Windows and `~/Library/Caches/GliderUI` on macOS by SHA-256. A saved launcher can run offline after the first launch. The URL command still fetches the launcher. Close the application before clearing its cache. A new archive needs the matching new launcher.
+- Run `./tests/Bootstrap.ps1` on Windows after building to check rejection of corrupt downloads, local HTTP installation and offline reuse.
 
 ## Installing a published release
 

@@ -1,0 +1,103 @@
+# GliderUI launcher for macOS Apple Silicon and Windows
+& {
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -eq 'Core' -and $IsMacOS) {
+        if ($PSVersionTable.PSVersion -lt [version]'7.7' -or
+            [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne 'Arm64') {
+            throw 'Open native ARM64 PowerShell 7.7 or later on an Apple Silicon Mac.'
+        }
+        $rid = 'osx-arm64'
+        $cache = Join-Path $HOME 'Library/Caches/GliderUI'
+    } elseif ($env:OS -eq 'Windows_NT') {
+        $arch = $env:PROCESSOR_ARCHITEW6432
+        if (!$arch) { $arch = $env:PROCESSOR_ARCHITECTURE }
+        $rid = switch ($arch) {
+            'AMD64' { 'win-x64' }
+            'ARM64' { 'win-arm64' }
+            default { throw "Unsupported architecture: $arch" }
+        }
+        $cache = Join-Path $env:LOCALAPPDATA 'GliderUI/Cache'
+    } else {
+        throw 'This package supports Windows and macOS on Apple Silicon.'
+    }
+    $packages = @{
+@PACKAGES@
+    }
+    if (!$packages[$rid]) { throw "The publisher did not include a package for $rid." }
+    $null = [IO.Directory]::CreateDirectory($cache)
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+    function Get-Package($Url, $Hash, $Entry) {
+        $dest = Join-Path $cache $Hash
+        $file = Join-Path $dest $Entry
+        if (Test-Path -LiteralPath $file -PathType Leaf) { return $file }
+        if (Test-Path -LiteralPath $dest) { throw "Incomplete cache. Remove '$dest' and retry." }
+
+        $temp = Join-Path $cache ([guid]::NewGuid().ToString('N'))
+        $null = [IO.Directory]::CreateDirectory($temp)
+        try {
+            $zip = Join-Path $temp 'download.zip'
+            $stage = Join-Path $temp 'files'
+            Write-Host "Downloading $Url"
+            $client = New-Object System.Net.WebClient
+            try {
+                try { $client.DownloadFile($Url, $zip) }
+                catch [Net.WebException] {
+                    if ($_.Exception.Status -ne [Net.WebExceptionStatus]::Timeout) { throw }
+                    Write-Warning 'Download timed out. Retrying once.'
+                    $client.DownloadFile($Url, $zip)
+                }
+            } finally { $client.Dispose() }
+            $sha = [Security.Cryptography.SHA256]::Create()
+            $stream = [IO.File]::OpenRead($zip)
+            try {
+                $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
+            } finally {
+                $stream.Dispose()
+                $sha.Dispose()
+            }
+            if ($actual -ne $Hash) {
+                throw "SHA-256 mismatch for $Url"
+            }
+            [IO.Compression.ZipFile]::ExtractToDirectory($zip, $stage)
+            if (!(Test-Path -LiteralPath (Join-Path $stage $Entry) -PathType Leaf)) {
+                throw "Missing $Entry in $Url"
+            }
+            try { [IO.Directory]::Move($stage, $dest) }
+            catch { if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw } }
+            return $file
+        } finally {
+            Remove-Item -LiteralPath $temp -Recurse -Force
+        }
+    }
+
+    $pkg = $packages[$rid]
+    $shell = $null
+    if ($rid -eq 'osx-arm64') {
+        $shell = Join-Path $PSHOME 'pwsh'
+    } elseif ($PSVersionTable.PSVersion -ge [version]'7.7' -and
+        [System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier -eq $rid) {
+        $shell = Join-Path $PSHOME 'pwsh.exe'
+    }
+    if (!$shell) {
+        $candidate = Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($candidate) {
+            $info = & $candidate.Source -NoProfile -NonInteractive -Command 'if ($PSVersionTable.PSVersion -ge [version]''7.7'') { [System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier }'
+            if ($LASTEXITCODE -eq 0 -and $info -eq $rid) { $shell = $candidate.Source }
+        }
+    }
+    if (!$shell) {
+        $shell = Get-Package "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-$rid.zip" $pkg.PowerShell 'pwsh.exe'
+    }
+    $url = '@BASE@/@NAME@-{0}.zip' -f $rid
+    $script = Get-Package $url $pkg.App 'examples/@NAME@.ps1'
+    $oldPath = $env:PSModulePath
+    try {
+        $modules = Join-Path (Split-Path (Split-Path $script)) 'module'
+        $env:PSModulePath = $modules + [IO.Path]::PathSeparator + $oldPath
+        & $shell -NoLogo -NoProfile -File $script
+    } finally {
+        $env:PSModulePath = $oldPath
+    }
+    if ($LASTEXITCODE) { throw "GliderUI exited with code $LASTEXITCODE." }
+}

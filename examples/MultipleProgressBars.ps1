@@ -6,8 +6,13 @@ using namespace GliderUI.Avalonia.Controls
 
 #Requires -Version 7.7
 
-$localModule = Join-Path $PSScriptRoot '../module/GliderUI/GliderUI.psd1'
-if (!(Test-Path -LiteralPath $localModule)) { $localModule = 'GliderUI' }
+$localModule = if ($PSScriptRoot) {
+    $manifest = Join-Path $PSScriptRoot '../module/GliderUI/GliderUI.psd1'
+    if (Test-Path -LiteralPath $manifest) { $manifest } else { 'GliderUI' }
+} else {
+    $init = Invoke-RestMethod 'https://raw.githubusercontent.com/SaihonFox/GliderUI/main/bootstrap/Initialize.ps1' -ErrorAction Stop
+    & ([scriptblock]::Create($init))
+}
 Import-Module $localModule -ErrorAction Stop
 
 

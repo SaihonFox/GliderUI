@@ -1,0 +1,55 @@
+name: Build runtime packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'module/**'
+      - 'src/**'
+      - 'Build.ps1'
+      - 'tools/Build-Packages.ps1'
+      - 'tools/New-GliderArchive.ps1'
+      - 'LICENSE'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gliderui-runtime-packages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/global.json
+      - name: Build client and servers
+        shell: pwsh
+        run: ./Build.ps1 -Configuration Release -ExportApi -BuildAllRuntimes
+      - uses: actions/checkout@v4
+        with:
+          ref: packages
+          path: dist/packages
+      - name: Package the modules
+        shell: pwsh
+        run: |
+          ./tools/Build-Packages.ps1
+          ./tests/Packages.ps1
+      - name: Update the packages branch
+        shell: bash
+        working-directory: dist/packages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- manifest.json win-x64.zip win-arm64.zip osx-arm64.zip linux-x64.zip linux-arm64.zip
+          if ! git diff --cached --quiet; then
+            git commit -m "Build GliderUI packages for $GITHUB_SHA"
+            git push origin HEAD:packages
+          fi
